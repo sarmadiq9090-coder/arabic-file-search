@@ -2,6 +2,10 @@
 
 # سجل التغييرات
 
+## 1.2.1 — 2026-11-29
+
+- **مثبّت ويندوز**: يُنشر مع كل إصدار `InstaFind-Setup-x64.exe` (ومعه `-x86` و`-arm64`)، مثبّت عادي لحسابك دون صلاحيات المسؤول في `%LOCALAPPDATA%\Programs\InstaFind\`، بالعربية والإنجليزية، مع اختصار في قائمة «ابدأ» واختصار اختياري على سطح المكتب، وإزالة من «التطبيقات المثبّتة» لا تحذف الفهرس ولا الإعدادات. الملفات المحمولة `bahth.exe` و`bahth-x86.exe` و`bahth-arm64.exe` باقية كما هي. / **A Windows installer:** every release now also ships `InstaFind-Setup-x64.exe` (plus `-x86` and `-arm64`): a normal per-user installer with no admin prompt into `%LOCALAPPDATA%\Programs\InstaFind\`, in Arabic and English, with a Start-menu shortcut, an optional desktop shortcut, and an uninstaller in Installed apps that keeps the index and settings. The portable `bahth.exe`, `bahth-x86.exe` and `bahth-arm64.exe` stay as they are.
+
 ## 1.1.0 — 2026-11-13
 
 - **عرض المصغّرات في نافذة غير مكبّرة**: في 1.0.0، حين لا تكون النافذة مكبّرة، كانت صفوف المربعات تُضغط في ارتفاع القائمة فتتراكب الأيقونات وتختفي الأسماء والصور، وكانت الأيقونات تصغر مع «العرض المضغوط». الآن لكل صف ارتفاع مربعاته كاملاً بأي حجم للنافذة وأي تكبير للشاشة، وبعد تغيير الحجم، وتُطلب الصور للمربعات الظاهرة فقط. / **Thumbnail view in a window that is not maximised:** in 1.0.0 the rows of tiles were squeezed into the list's height, so icons piled on each other and names and pictures were hidden, and compact rows shrank the tiles' icons. Each row of tiles now takes its tiles' full height at any window size and display scale, and after a resize, and pictures are asked only for the tiles in view.

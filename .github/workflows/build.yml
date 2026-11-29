@@ -183,6 +183,62 @@ jobs:
           name: bahth-arm64-exe
           path: bahth-arm64.exe
 
+  # The installers (packaging/installer/instafind.iss, Inno Setup 6, free):
+  # one per CPU, InstaFind-Setup-<x64|x86|arm64>.exe, made from the
+  # very exes above. Per user, no admin prompt, into
+  # %LOCALAPPDATA%\Programs\InstaFind. The x64 one is installed and
+  # uninstalled silently here as a check. `version` waits for this job.
+  installer:
+    needs: [exe, exe-arm64]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bahth-*exe
+          merge-multiple: true
+      - name: Build the installers
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { throw "choco install innosetup failed ($LASTEXITCODE)" }
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found at $iscc" }
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if (-not $v) { throw "no version in Cargo.toml" }
+          foreach ($a in @(@('x64', 'bahth.exe'), @('x86', 'bahth-x86.exe'), @('arm64', 'bahth-arm64.exe'))) {
+            & $iscc /Q "/DAppVersion=$v" "/DArch=$($a[0])" "/DExe=$PWD\$($a[1])" packaging\installer\instafind.iss
+            if ($LASTEXITCODE) { throw "ISCC failed for $($a[0]) ($LASTEXITCODE)" }
+          }
+          Get-ChildItem packaging\installer\Output | Format-Table Name, Length
+          "VERSION=$v" >> $env:GITHUB_ENV
+      - name: Install and uninstall (x64)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'InstaFind'
+          $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'InstaFind.lnk'
+          $setup = "packaging\installer\Output\InstaFind-Setup-x64.exe"
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=en', "/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode) { throw "setup exit $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\bahth.exe")) { throw "bahth.exe not installed" }
+          if (-not (Test-Path $lnk)) { throw "no Start-menu shortcut $lnk" }
+          $p = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "uninstall exit $($p.ExitCode)" }
+          # The uninstaller removes itself from a child process just after it exits.
+          Start-Sleep -Seconds 3
+          if (Test-Path "$dir\bahth.exe") { throw "bahth.exe left after uninstall" }
+          if (Test-Path $lnk) { throw "shortcut left after uninstall" }
+          "installed and uninstalled cleanly"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instafind-setup
+          path: packaging/installer/Output/InstaFind-Setup-*.exe
+          if-no-files-found: error
+
   # Runs each exe on a real Windows machine of its CPU (x86 under WOW64): the
   # GUI indexes the drive, then the command line searches the index. Any
   # crash report fails it.
@@ -276,7 +332,7 @@ jobs:
   # of its own commit, and publishes it only once its target and every asset
   # are this run's.
   version:
-    needs: [linux-test, windows, smoke, ui, newlook]
+    needs: [linux-test, windows, smoke, ui, newlook, installer]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
@@ -503,6 +559,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: bahth-minisig
+      # The installers built from those exes (job `installer`).
+      - if: steps.free.outputs.free == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instafind-setup
       # A failed earlier run of this commit can leave a draft of this tag
       # behind: remove it so "Re-run failed jobs" just works. Only drafts of
       # this commit: a draft of another commit belongs to another run.
@@ -517,7 +578,7 @@ jobs:
               echo "Deleting stale draft release ${id}"
               gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
             done
-      # Build provenance for the three exes, before anything is published
+      # Build provenance for the three exes and the installers, before anything is published
       # (owner-approved): anyone can check a download with
       # `gh attestation verify bahth.exe --repo sarmadiq9090-coder/arabic-file-search`.
       - if: steps.free.outputs.free == 'true'
@@ -528,10 +589,12 @@ jobs:
             bahth.exe
             bahth-x86.exe
             bahth-arm64.exe
+            InstaFind-Setup-*.exe
       # A draft first, then publish once every file is there: installed
       # copies ask for `releases/latest`, which never returns a draft, so
       # nobody is offered a half-uploaded release. Assets: the three exes,
-      # their .minisig files when signed, and SHA256SUMS.txt (the official
+      # their .minisig files when signed, the three installers
+      # (InstaFind-Setup-<x64|x86|arm64>.exe), and SHA256SUMS.txt (the official
       # checksums of every other asset). The draft is then handled by its id,
       # never by its tag (gh finds a draft by tag, and another run's draft
       # may have the same one), and published only when it targets this
@@ -545,10 +608,12 @@ jobs:
           exes=(bahth.exe bahth-x86.exe bahth-arm64.exe)
           sigs=()
           if [ "$SIGNED" = true ]; then sigs=("${exes[@]/%/.minisig}"); fi
-          for f in "${exes[@]}" "${sigs[@]}"; do test -s "$f"; done
-          sha256sum "${exes[@]}" "${sigs[@]}" > SHA256SUMS.txt
+          v=${TAG#v}
+          setups=("InstaFind-Setup-x64.exe" "InstaFind-Setup-x86.exe" "InstaFind-Setup-arm64.exe")
+          for f in "${exes[@]}" "${sigs[@]}" "${setups[@]}"; do test -s "$f"; done
+          sha256sum "${exes[@]}" "${sigs[@]}" "${setups[@]}" > SHA256SUMS.txt
           test -s SHA256SUMS.txt
-          files=("${exes[@]}" "${sigs[@]}" SHA256SUMS.txt)
+          files=("${exes[@]}" "${sigs[@]}" "${setups[@]}" SHA256SUMS.txt)
           notes="releases/$TAG-notes.md"
           [ -f "$notes" ] || notes=/dev/null
           title=$(head -1 "$notes" | sed 's/^# *//')
