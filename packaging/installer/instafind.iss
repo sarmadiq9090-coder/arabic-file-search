@@ -4,7 +4,7 @@
 ;   ISCC.exe /DAppVersion=1.2.0 /DArch=x64   /DExe=..\..\bahth.exe       packaging\installer\instafind.iss
 ;   ISCC.exe /DAppVersion=1.2.0 /DArch=x86   /DExe=..\..\bahth-x86.exe   packaging\installer\instafind.iss
 ;   ISCC.exe /DAppVersion=1.2.0 /DArch=arm64 /DExe=..\..\bahth-arm64.exe packaging\installer\instafind.iss
-; giving InstaFind-Setup-<version>-<arch>.exe in packaging\installer\Output.
+; giving InstaFind-Setup-<arch>.exe in packaging\installer\Output.
 ;
 ; Per user, no admin prompt: the program goes to
 ; %LOCALAPPDATA%\Programs\InstaFind\bahth.exe, the same place and name the
@@ -44,7 +44,7 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\bahth.exe
 UninstallDisplayName=InstaFind
 SetupIconFile=..\..\assets\bahth.ico
-OutputBaseFilename=InstaFind-Setup-{#AppVersion}-{#Arch}
+OutputBaseFilename=InstaFind-Setup-{#Arch}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

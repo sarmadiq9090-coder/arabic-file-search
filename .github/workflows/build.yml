@@ -184,7 +184,7 @@ jobs:
           path: bahth-arm64.exe
 
   # The installers (packaging/installer/instafind.iss, Inno Setup 6, free):
-  # one per CPU, InstaFind-Setup-<version>-<x64|x86|arm64>.exe, made from the
+  # one per CPU, InstaFind-Setup-<x64|x86|arm64>.exe, made from the
   # very exes above. Per user, no admin prompt, into
   # %LOCALAPPDATA%\Programs\InstaFind. The x64 one is installed and
   # uninstalled silently here as a check. `version` waits for this job.
@@ -221,7 +221,7 @@ jobs:
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'InstaFind'
           $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'InstaFind.lnk'
-          $setup = "packaging\installer\Output\InstaFind-Setup-$env:VERSION-x64.exe"
+          $setup = "packaging\installer\Output\InstaFind-Setup-x64.exe"
           $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=en', "/DIR=$dir" -Wait -PassThru
           if ($p.ExitCode) { throw "setup exit $($p.ExitCode)" }
           if (-not (Test-Path "$dir\bahth.exe")) { throw "bahth.exe not installed" }
@@ -594,7 +594,7 @@ jobs:
       # copies ask for `releases/latest`, which never returns a draft, so
       # nobody is offered a half-uploaded release. Assets: the three exes,
       # their .minisig files when signed, the three installers
-      # (InstaFind-Setup-<version>-<x64|x86|arm64>.exe), and SHA256SUMS.txt (the official
+      # (InstaFind-Setup-<x64|x86|arm64>.exe), and SHA256SUMS.txt (the official
       # checksums of every other asset). The draft is then handled by its id,
       # never by its tag (gh finds a draft by tag, and another run's draft
       # may have the same one), and published only when it targets this
@@ -609,7 +609,7 @@ jobs:
           sigs=()
           if [ "$SIGNED" = true ]; then sigs=("${exes[@]/%/.minisig}"); fi
           v=${TAG#v}
-          setups=("InstaFind-Setup-$v-x64.exe" "InstaFind-Setup-$v-x86.exe" "InstaFind-Setup-$v-arm64.exe")
+          setups=("InstaFind-Setup-x64.exe" "InstaFind-Setup-x86.exe" "InstaFind-Setup-arm64.exe")
           for f in "${exes[@]}" "${sigs[@]}" "${setups[@]}"; do test -s "$f"; done
           sha256sum "${exes[@]}" "${sigs[@]}" "${setups[@]}" > SHA256SUMS.txt
           test -s SHA256SUMS.txt

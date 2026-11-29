@@ -4,7 +4,7 @@
 
 ## غير منشور (Unreleased)
 
-- **مثبّت ويندوز**: يُنشر مع كل إصدار `InstaFind-Setup-<الإصدار>-x64.exe` (ومعه `-x86` و`-arm64`)، مثبّت عادي لحسابك دون صلاحيات المسؤول في `%LOCALAPPDATA%\Programs\InstaFind\`، بالعربية والإنجليزية، مع اختصار في قائمة «ابدأ» واختصار اختياري على سطح المكتب، وإزالة من «التطبيقات المثبّتة» لا تحذف الفهرس ولا الإعدادات. الملفات المحمولة `bahth.exe` و`bahth-x86.exe` و`bahth-arm64.exe` باقية كما هي. / **A Windows installer:** every release now also ships `InstaFind-Setup-<version>-x64.exe` (plus `-x86` and `-arm64`): a normal per-user installer with no admin prompt into `%LOCALAPPDATA%\Programs\InstaFind\`, in Arabic and English, with a Start-menu shortcut, an optional desktop shortcut, and an uninstaller in Installed apps that keeps the index and settings. The portable `bahth.exe`, `bahth-x86.exe` and `bahth-arm64.exe` stay as they are.
+- **مثبّت ويندوز**: يُنشر مع كل إصدار `InstaFind-Setup-x64.exe` (ومعه `-x86` و`-arm64`)، مثبّت عادي لحسابك دون صلاحيات المسؤول في `%LOCALAPPDATA%\Programs\InstaFind\`، بالعربية والإنجليزية، مع اختصار في قائمة «ابدأ» واختصار اختياري على سطح المكتب، وإزالة من «التطبيقات المثبّتة» لا تحذف الفهرس ولا الإعدادات. الملفات المحمولة `bahth.exe` و`bahth-x86.exe` و`bahth-arm64.exe` باقية كما هي. / **A Windows installer:** every release now also ships `InstaFind-Setup-x64.exe` (plus `-x86` and `-arm64`): a normal per-user installer with no admin prompt into `%LOCALAPPDATA%\Programs\InstaFind\`, in Arabic and English, with a Start-menu shortcut, an optional desktop shortcut, and an uninstaller in Installed apps that keeps the index and settings. The portable `bahth.exe`, `bahth-x86.exe` and `bahth-arm64.exe` stay as they are.
 
 ## 1.1.0 — 2026-11-13
 
