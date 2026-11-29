@@ -32,6 +32,10 @@
 
 ## التنزيل والتشغيل
 
+**المثبّت (مستحسن):** نزّل `InstaFind-Setup-<الإصدار>-x64.exe` من [أحدث إصدار](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest) وشغّله (أو `-arm64` لأجهزة ARM64، و`-x86` لويندوز 32 بت). يثبّت البرنامج لحسابك فقط دون طلب صلاحيات المسؤول في `%LOCALAPPDATA%\Programs\InstaFind\`، ويضيفه إلى قائمة «ابدأ» (وسطح المكتب إن أردت)، ويظهر في «التطبيقات المثبّتة» لإزالته. الإزالة تحذف البرنامج واختصاراته فقط، ويبقى الفهرس والإعدادات. والبرنامج المثبّت يحدّث نفسه كالعادة.
+
+**أو النسخة المحمولة (ملف واحد):**
+
 1. نزّل [`bahth.exe`](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest/download/bahth.exe) من [أحدث إصدار](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest). ملف واحد، لا يحتاج تثبيتاً.
    - لأجهزة ARM64 (مثل Snapdragon) نزّل [`bahth-arm64.exe`](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest/download/bahth-arm64.exe)، ولويندوز 32 بت نزّل [`bahth-x86.exe`](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest/download/bahth-x86.exe). كل نسخة تحدّث نفسها بنسختها.
 2. شغّله. إن شغّلته من مجلد التنزيلات يعرض عليك مرة واحدة نقل نفسه إلى `%LOCALAPPDATA%\Programs\InstaFind\` (هذا المسار تبحث فيه إضافات `integrations/`، ومعه `Programs\Bahth\` القديم)، أو ضعه أنت في مجلد دائم.
@@ -223,6 +227,10 @@ bahth.exe -s عقد --json
 InstaFind is a free file search tool for Windows, written in Rust. It indexes all your drives once and shows results while you type, even with more than 1 million files. It understands Arabic the way people actually type it: `احمد` finds `أحمد`, `التقرير` finds `تقرير.pdf`, and `hgjrvdv` typed on the wrong keyboard layout finds `التقرير`.
 
 ### Download and run
+
+**Installer (recommended):** download `InstaFind-Setup-<version>-x64.exe` from the [latest release](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest) and run it (`-arm64` for ARM64 PCs, `-x86` for 32-bit Windows). It installs for your account only, with no admin prompt, into `%LOCALAPPDATA%\Programs\InstaFind\`, adds a Start-menu shortcut (and a desktop one if you like), and is listed in Installed apps for uninstalling. Uninstalling removes the program and its shortcuts only; the index and settings stay. The installed program updates itself as usual.
+
+**Or the portable single file:**
 
 1. Download [`bahth.exe`](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest/download/bahth.exe) from the [latest release](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest). It is a single file; nothing to install.
    - On ARM64 PCs (e.g. Snapdragon) download [`bahth-arm64.exe`](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest/download/bahth-arm64.exe); on 32-bit Windows, [`bahth-x86.exe`](https://github.com/sarmadiq9090-coder/arabic-file-search/releases/latest/download/bahth-x86.exe). Each one updates itself with its own build.
