@@ -1,5 +1,5 @@
 {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "description": "InstaFind (بحث سريع): Instant file search for Windows, in Arabic and English, even inside documents.",
     "homepage": "https://github.com/sarmadiq9090-coder/arabic-file-search",
     "license": {
@@ -14,16 +14,16 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.0/bahth.exe",
-            "hash": "e5a1730456f8b250170ad94f95e769204a22b75663d4ae3c3313876c72d3aeb6"
+            "url": "https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.1/bahth.exe",
+            "hash": "b99de769dc7428adf9279c2d2f39d2af4ffba7df6488ec84be21a8619c6b9e94"
         },
         "32bit": {
-            "url": "https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.0/bahth-x86.exe#/bahth.exe",
-            "hash": "0ffee81c70b0c395856e5252f0ef9c185e2f66780e74c2bdc4b6bdfe2dad01cf"
+            "url": "https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.1/bahth-x86.exe#/bahth.exe",
+            "hash": "e76e6b484d4d65265f2d2b3fc061746eeaeba29ffdb0c4e10b44314c21a5da90"
         },
         "arm64": {
-            "url": "https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.0/bahth-arm64.exe#/bahth.exe",
-            "hash": "87a5be373e891d7f372f16e4f60a7519d9e532a986860a51a644aeb5a8a53572"
+            "url": "https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.1/bahth-arm64.exe#/bahth.exe",
+            "hash": "18adfc3721f5a79be4ca436735119fd2c11682597c6192d47a8624355ac7d6de"
         }
     },
     "bin": [
