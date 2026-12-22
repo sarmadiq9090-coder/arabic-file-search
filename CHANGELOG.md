@@ -2,6 +2,12 @@
 
 # سجل التغييرات
 
+## 1.2.2 — إصلاحات أمنية / Security fixes
+
+- **الأمان:** تحديث مكتبات قراءة جداول البيانات وJSON لمعالجة تحذيرات RUSTSEC-2026-0628 وRUSTSEC-2026-0649 وRUSTSEC-2026-0650 وRUSTSEC-2026-0659، واستبدال إصدارات Serde المسحوبة. / **Security:** updated spreadsheet and JSON dependencies to address these RustSec advisories and replaced yanked Serde versions.
+- **التوزيع:** تصحيح بيانات الترخيص بحسب الإصدار في WinGet وScoop وChocolatey. / **Distribution:** corrected version-specific license metadata for WinGet, Scoop and Chocolatey.
+- **الاختبارات:** تصحيح تثبيت إجراء Rust في CI وتحديث اختبار حدود الذاكرة عند قراءة ملفات XLSX. / **Tests:** corrected the pinned Rust toolchain action and updated the XLSX bounded-memory regression test.
+
 ## 1.2.1 — 2026-11-29
 
 - **مثبّت ويندوز**: يُنشر مع كل إصدار `InstaFind-Setup-x64.exe` (ومعه `-x86` و`-arm64`)، مثبّت عادي لحسابك دون صلاحيات المسؤول في `%LOCALAPPDATA%\Programs\InstaFind\`، بالعربية والإنجليزية، مع اختصار في قائمة «ابدأ» واختصار اختياري على سطح المكتب، وإزالة من «التطبيقات المثبّتة» لا تحذف الفهرس ولا الإعدادات. الملفات المحمولة `bahth.exe` و`bahth-x86.exe` و`bahth-arm64.exe` باقية كما هي. / **A Windows installer:** every release now also ships `InstaFind-Setup-x64.exe` (plus `-x86` and `-arm64`): a normal per-user installer with no admin prompt into `%LOCALAPPDATA%\Programs\InstaFind\`, in Arabic and English, with a Start-menu shortcut, an optional desktop shortcut, and an uninstaller in Installed apps that keeps the index and settings. The portable `bahth.exe`, `bahth-x86.exe` and `bahth-arm64.exe` stay as they are.
