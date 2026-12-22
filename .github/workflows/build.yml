@@ -84,6 +84,20 @@ jobs:
           command: check
           arguments: ""
 
+  # Check generated licence notices on every PR, before a release is allowed.
+  # Store packages carry this file, so dependency bumps must regenerate it.
+  notices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - name: Check the third-party notices
+        run: python3 packaging/make_notices.py --check
+
   # Static analysis of these workflows (zizmor): template injection,
   # credential leaks, cache poisoning, unpinned actions… (.github/zizmor.yml).
   zizmor:
@@ -332,7 +346,7 @@ jobs:
   # of its own commit, and publishes it only once its target and every asset
   # are this run's.
   version:
-    needs: [linux-test, windows, smoke, ui, newlook, installer]
+    needs: [linux-test, windows, smoke, ui, newlook, installer, notices]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
