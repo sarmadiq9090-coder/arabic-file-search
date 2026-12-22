@@ -414,10 +414,39 @@ foreach ($s in $scenes) {
     # 4. Duplicate finder, on the current results (exact copies in the
     # backup folder), from the Options menu that Settings opens.
     Focus-Page
-    [S]::Chord($VK.CTRL, $VK.COMMA)
-    Start-Sleep -Seconds 1
-    $opt = Find-Uia ([Windows.Automation.ControlType]::Button) $s.Options
-    if (-not $opt) { Warn "Options button not found ($lang); buttons: $((Uia-Names ([Windows.Automation.ControlType]::Button)) -join ' | ')" }
+    $buttonType = [Windows.Automation.ControlType]::Button
+    # Click Settings directly, rather than sending Ctrl+, whose virtual
+    # comma key depends on the keyboard layout.
+    $opt = Find-Uia $buttonType $s.Options
+    if (-not $opt) {
+        $settings = Find-Uia $buttonType '^(Settings|الإعدادات)$'
+        if ($settings) {
+            Click-Uia $settings
+            for ($i = 0; $i -lt 30 -and -not $opt; $i++) {
+                Start-Sleep -Milliseconds 300
+                $opt = Find-Uia $buttonType $s.Options
+            }
+        }
+    }
+    if ($opt) {
+        # The Options button is near the bottom of a scrollable settings page.
+        # Bring it into view before clicking its actual screen coordinates.
+        try {
+            $pattern = $null
+            if ($opt.TryGetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern, [ref]$pattern)) {
+                $pattern.ScrollIntoView()
+            }
+        } catch { Write-Host "Scroll Options into view: $_" }
+        try { $opt.SetFocus() } catch { Write-Host "Focus Options: $_" }
+        Start-Sleep -Milliseconds 500
+        $opt = Find-Uia $buttonType $s.Options
+        if ($opt -and $opt.Current.IsOffscreen) {
+            [S]::Chord($VK.CTRL, 0x23) # End: reach the bottom of Settings.
+            Start-Sleep -Milliseconds 500
+            $opt = Find-Uia $buttonType $s.Options
+        }
+    }
+    if (-not $opt -or $opt.Current.IsOffscreen) { Warn "Options button not visible ($lang); buttons: $((Uia-Names $buttonType) -join ' | ')" }
     else {
         # A real click: the menu opens at the pointer.
         $menu = $null

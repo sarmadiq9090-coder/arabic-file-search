@@ -24,7 +24,7 @@ Cargo.lock; do not edit by hand.
   byteorder 1.5.0 — Unlicense OR MIT
   bytes 1.12.1 — MIT
   bzip2 0.6.1 — MIT OR Apache-2.0
-  calamine 0.38.0 — MIT
+  calamine 0.39.0 — MIT
   cbc 0.1.2 — MIT OR Apache-2.0
   cfb 0.16.0 — MIT
   cff-parser 0.2.0 — MIT OR Apache-2.0
@@ -112,10 +112,10 @@ Cargo.lock; do not edit by hand.
   regex-syntax 0.8.11 — MIT OR Apache-2.0
   rustversion 1.0.23 — MIT OR Apache-2.0
   scopeguard 1.2.0 — MIT OR Apache-2.0
-  serde 1.0.229 — MIT OR Apache-2.0
-  serde_core 1.0.229 — MIT OR Apache-2.0
-  serde_derive 1.0.229 — MIT OR Apache-2.0
-  serde_json 1.0.154 — MIT OR Apache-2.0
+  serde 1.0.230 — MIT OR Apache-2.0
+  serde_core 1.0.230 — MIT OR Apache-2.0
+  serde_derive 1.0.230 — MIT OR Apache-2.0
+  serde_json 1.0.157 — MIT OR Apache-2.0
   sevenz-rust2 0.24.1 — Apache-2.0
   sha1 0.11.0 — MIT OR Apache-2.0
   sha2 0.10.9 — MIT OR Apache-2.0
@@ -289,7 +289,7 @@ LICENSE-APACHE: text [4] below
 LICENSE-MIT: text [19] below
 
 ==============================================================================
-calamine 0.38.0
+calamine 0.39.0
 Licence: MIT
 Source: https://github.com/tafia/calamine
 LICENSE-MIT.md: text [20] below
@@ -897,28 +897,28 @@ LICENSE-APACHE: text [4] below
 LICENSE-MIT: text [101] below
 
 ==============================================================================
-serde 1.0.229
+serde 1.0.230
 Licence: MIT OR Apache-2.0
 Source: https://github.com/serde-rs/serde
 LICENSE-APACHE: text [32] below
 LICENSE-MIT: text [3] below
 
 ==============================================================================
-serde_core 1.0.229
+serde_core 1.0.230
 Licence: MIT OR Apache-2.0
 Source: https://github.com/serde-rs/serde
 LICENSE-APACHE: text [32] below
 LICENSE-MIT: text [3] below
 
 ==============================================================================
-serde_derive 1.0.229
+serde_derive 1.0.230
 Licence: MIT OR Apache-2.0
 Source: https://github.com/serde-rs/serde
 LICENSE-APACHE: text [32] below
 LICENSE-MIT: text [3] below
 
 ==============================================================================
-serde_json 1.0.154
+serde_json 1.0.157
 Licence: MIT OR Apache-2.0
 Source: https://github.com/serde-rs/json
 LICENSE-APACHE: text [32] below
