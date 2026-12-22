@@ -41,6 +41,8 @@ WINGET_ID = "Sarmad.InstaFind"
 WINGET_SCHEMA = "1.12.0"  # the version winget-pkgs currently recommends
 PUBLISHER = "Sarmad"
 COPYRIGHT = "Copyright (c) 2026 Sarmad. All rights reserved."  # as in LICENSE
+MIT_COPYRIGHT = "Copyright (c) 2026 Saif Second"  # as in LICENSE at v0.9.1 and earlier
+LAST_MIT_VERSION = (0, 9, 1)
 
 SHORT_EN = "Instant file search for Windows, in Arabic and English, even inside documents."
 SHORT_AR = "أسرع طريقة لإيجاد أي ملف على ويندوز، بالعربية والإنجليزية، وحتى داخل المستندات."
@@ -79,6 +81,16 @@ def exe_url(version, arch="x64"):
     return f"{REPO}/releases/download/v{version}/{ASSETS[arch]}"
 
 
+def license_metadata(version):
+    """Use the license of the published tag, never the mutable main branch."""
+    is_mit = tuple(int(part) for part in version.split(".")) <= LAST_MIT_VERSION
+    return (
+        "MIT" if is_mit else "Proprietary",
+        f"{REPO}/blob/v{version}/LICENSE",
+        MIT_COPYRIGHT if is_mit else COPYRIGHT,
+    )
+
+
 def yaml_str(s):
     """A YAML double-quoted scalar (JSON strings are valid YAML)."""
     return json.dumps(s, ensure_ascii=False)
@@ -89,11 +101,12 @@ def yaml_block(s, indent="  "):
 
 
 def scoop(version, shas):
+    license_name, license_url, _ = license_metadata(version)
     m = {
         "version": version,
         "description": "InstaFind (بحث سريع): " + SHORT_EN,
         "homepage": REPO,
-        "license": {"identifier": "Proprietary (free)", "url": f"{REPO}/blob/main/LICENSE"},
+        "license": {"identifier": license_name, "url": license_url},
         "notes": SCOOP_NOTES,
         # Every CPU's exe is saved as bahth.exe (the `#/bahth.exe` suffix
         # renames the download) so bin and shortcuts are the same for all.
@@ -143,6 +156,7 @@ def winget_header(kind):
 
 
 def winget(version, shas, date):
+    license_name, license_url, copyright_notice = license_metadata(version)
     common = f"PackageIdentifier: {WINGET_ID}\nPackageVersion: {version}\n"
     tail = lambda t: f"ManifestType: {t}\nManifestVersion: {WINGET_SCHEMA}\n"
     tags = "".join(f"- {t}\n" for t in TAGS)
@@ -176,9 +190,9 @@ def winget(version, shas, date):
         + f"Author: {PUBLISHER}\n"
         + "PackageName: InstaFind\n"
         + f"PackageUrl: {REPO}\n"
-        + "License: Proprietary (free)\n"
-        + f"LicenseUrl: {REPO}/blob/main/LICENSE\n"
-        + f"Copyright: {yaml_str(COPYRIGHT)}\n"
+        + f"License: {license_name}\n"
+        + f"LicenseUrl: {license_url}\n"
+        + f"Copyright: {yaml_str(copyright_notice)}\n"
         + f"ShortDescription: {yaml_str(SHORT_EN)}\n"
         + f"Description: {yaml_block(DESC_EN)}\n"
         + "Moniker: instafind\n"
@@ -199,9 +213,9 @@ def winget(version, shas, date):
         + f"Author: {PUBLISHER}\n"
         + f"PackageName: {yaml_str('InstaFind — بحث سريع')}\n"
         + f"PackageUrl: {REPO}\n"
-        + "License: Proprietary (free)\n"
-        + f"LicenseUrl: {REPO}/blob/main/LICENSE\n"
-        + f"Copyright: {yaml_str(COPYRIGHT)}\n"
+        + f"License: {license_name}\n"
+        + f"LicenseUrl: {license_url}\n"
+        + f"Copyright: {yaml_str(copyright_notice)}\n"
         + f"ShortDescription: {yaml_str(SHORT_AR)}\n"
         + f"Description: {yaml_block(DESC_AR)}\n"
         + "Tags:\n" + "".join(f"- {t}\n" for t in ["بحث", "ملفات", "عربي"] + TAGS[:7])
@@ -212,6 +226,7 @@ def winget(version, shas, date):
 
 
 def nuspec(version):
+    _, license_url, copyright_notice = license_metadata(version)
     xml_esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     return f"""\
 <?xml version="1.0" encoding="utf-8"?>
@@ -226,8 +241,8 @@ def nuspec(version):
     <authors>{PUBLISHER}</authors>
     <projectUrl>{REPO}</projectUrl>
     <iconUrl>{ICON_URL}</iconUrl>
-    <copyright>{COPYRIGHT}</copyright>
-    <licenseUrl>{REPO}/blob/main/LICENSE</licenseUrl>
+    <copyright>{xml_esc(copyright_notice)}</copyright>
+    <licenseUrl>{xml_esc(license_url)}</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <projectSourceUrl>{REPO}</projectSourceUrl>
     <docsUrl>{REPO}#english</docsUrl>
