@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
 
 PackageIdentifier: Sarmad.InstaFind
-PackageVersion: 1.2.1
+PackageVersion: 1.2.2
 PackageLocale: ar-SA
 Publisher: Sarmad
 PublisherUrl: https://github.com/sarmadiq9090-coder
@@ -11,7 +11,7 @@ Author: Sarmad
 PackageName: "InstaFind — بحث سريع"
 PackageUrl: https://github.com/sarmadiq9090-coder/arabic-file-search
 License: Proprietary
-LicenseUrl: https://github.com/sarmadiq9090-coder/arabic-file-search/blob/v1.2.1/LICENSE
+LicenseUrl: https://github.com/sarmadiq9090-coder/arabic-file-search/blob/v1.2.2/LICENSE
 Copyright: "Copyright (c) 2026 Sarmad. All rights reserved."
 ShortDescription: "أسرع طريقة لإيجاد أي ملف على ويندوز، بالعربية والإنجليزية، وحتى داخل المستندات."
 Description: |-
@@ -31,6 +31,6 @@ Tags:
 - full-text-search
 - ocr
 - indexer
-ReleaseNotesUrl: https://github.com/sarmadiq9090-coder/arabic-file-search/releases/tag/v1.2.1
+ReleaseNotesUrl: https://github.com/sarmadiq9090-coder/arabic-file-search/releases/tag/v1.2.2
 ManifestType: locale
 ManifestVersion: 1.12.0

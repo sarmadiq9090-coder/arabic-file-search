@@ -3,7 +3,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>instafind</id>
-    <version>1.2.1</version>
+    <version>1.2.2</version>
     <packageSourceUrl>https://github.com/sarmadiq9090-coder/arabic-file-search/tree/main/packaging/chocolatey</packageSourceUrl>
     <owners>Sarmad</owners>
     <title>InstaFind — بحث سريع</title>
@@ -11,7 +11,7 @@
     <projectUrl>https://github.com/sarmadiq9090-coder/arabic-file-search</projectUrl>
     <iconUrl>https://cdn.jsdelivr.net/gh/sarmadiq9090-coder/arabic-file-search@main/assets/bahth-256.png</iconUrl>
     <copyright>Copyright (c) 2026 Sarmad. All rights reserved.</copyright>
-    <licenseUrl>https://github.com/sarmadiq9090-coder/arabic-file-search/blob/v1.2.1/LICENSE</licenseUrl>
+    <licenseUrl>https://github.com/sarmadiq9090-coder/arabic-file-search/blob/v1.2.2/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <projectSourceUrl>https://github.com/sarmadiq9090-coder/arabic-file-search</projectSourceUrl>
     <docsUrl>https://github.com/sarmadiq9090-coder/arabic-file-search#english</docsUrl>
@@ -29,7 +29,7 @@ Single portable exe, no installer. Data lives in %LOCALAPPDATA%\BahthSari. The i
 - Use `choco upgrade instafind` to update. The app's own update prompt cannot replace the exe in the Chocolatey folder without administrator rights.
 - Uninstalling leaves the user data in `%LOCALAPPDATA%\BahthSari` and `HKCU\Software\BahthSari`.
 ]]></description>
-    <releaseNotes>https://github.com/sarmadiq9090-coder/arabic-file-search/releases/tag/v1.2.1</releaseNotes>
+    <releaseNotes>https://github.com/sarmadiq9090-coder/arabic-file-search/releases/tag/v1.2.2</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />
