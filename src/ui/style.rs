@@ -12,7 +12,7 @@ use winapi::shared::minwindef::{LPARAM, LRESULT, UINT, WPARAM};
 use winapi::shared::windef::{HBRUSH, HDC, HGDIOBJ, HWND, RECT, SIZE};
 use winapi::um::commctrl::{
     BCM_SETIMAGELIST, BUTTON_IMAGELIST, BUTTON_IMAGELIST_ALIGN_LEFT, HIMAGELIST, ILC_COLOR32, ImageList_Add,
-    ImageList_Create,
+    ImageList_Create, ImageList_Destroy,
 };
 use winapi::um::wingdi::{
     ANTIALIASED_QUALITY, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CLIP_DEFAULT_PRECIS, CreateCompatibleDC,
@@ -129,7 +129,9 @@ pub(super) fn set_button_icon(button: &nwg::Button, glyph: char) {
         margin: RECT { left: margin, top: 0, right: 0, bottom: 0 },
         uAlign: BUTTON_IMAGELIST_ALIGN_LEFT,
     };
-    unsafe { SendMessageW(hwnd, BCM_SETIMAGELIST, 0, &mut info as *mut _ as LPARAM) };
+    if unsafe { SendMessageW(hwnd, BCM_SETIMAGELIST, 0, &mut info as *mut _ as LPARAM) } == 0 {
+        unsafe { ImageList_Destroy(list) };
+    }
 }
 
 /// An image list with the button states a themed button asks for (normal,
@@ -140,10 +142,15 @@ fn glyph_image_list(family: &str, glyph: char, px: i32, normal: u32, disabled: u
         return None;
     }
     for color in [normal, normal, normal, disabled, normal, normal] {
-        let bmp = render_glyph(family, glyph, px, color)?;
-        unsafe {
-            ImageList_Add(list, bmp as _, std::ptr::null_mut());
-            DeleteObject(bmp as HGDIOBJ);
+        let Some(bmp) = render_glyph(family, glyph, px, color) else {
+            unsafe { ImageList_Destroy(list) };
+            return None;
+        };
+        let index = unsafe { ImageList_Add(list, bmp as _, std::ptr::null_mut()) };
+        unsafe { DeleteObject(bmp as HGDIOBJ) };
+        if index == -1 {
+            unsafe { ImageList_Destroy(list) };
+            return None;
         }
     }
     Some(list)
@@ -170,6 +177,9 @@ fn render_glyph(family: &str, glyph: char, px: i32, color: u32) -> Option<winapi
         let mut bits: *mut winapi::ctypes::c_void = std::ptr::null_mut();
         let bmp = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
         if bmp.is_null() || bits.is_null() {
+            if !bmp.is_null() {
+                DeleteObject(bmp as HGDIOBJ);
+            }
             DeleteDC(dc);
             return None;
         }
@@ -190,6 +200,11 @@ fn render_glyph(family: &str, glyph: char, px: i32, color: u32) -> Option<winapi
             0,
             face.as_ptr(),
         );
+        if font.is_null() {
+            DeleteObject(bmp as HGDIOBJ);
+            DeleteDC(dc);
+            return None;
+        }
         let old_bmp = SelectObject(dc, bmp as HGDIOBJ);
         let old_font = SelectObject(dc, font as HGDIOBJ);
         SetBkMode(dc, TRANSPARENT as i32);

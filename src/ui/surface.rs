@@ -418,6 +418,11 @@ pub(super) struct Canvas {
 impl Canvas {
     pub fn new(w: i32, h: i32) -> Option<Canvas> {
         let (w, h) = (w.max(1), h.max(1));
+        // Rust slices cannot span more than isize::MAX bytes, even on x86.
+        let count = (w as usize).checked_mul(h as usize)?;
+        if count > isize::MAX as usize / std::mem::size_of::<u32>() {
+            return None;
+        }
         unsafe {
             let mut info: BITMAPINFO = std::mem::zeroed();
             info.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as DWORD;
@@ -440,6 +445,11 @@ impl Canvas {
                 return None;
             }
             let old = SelectObject(dc, bmp as HGDIOBJ);
+            if old.is_null() {
+                DeleteObject(bmp as HGDIOBJ);
+                DeleteDC(dc);
+                return None;
+            }
             SetBkMode(dc, TRANSPARENT as i32);
             Some(Canvas { dc, bmp, old, bits: bits as *mut u32, w, h })
         }

@@ -42,6 +42,7 @@ mod feedback;
 mod files;
 mod floating;
 mod format;
+mod list_text;
 mod history_menu;
 mod indexing;
 mod lang_menu;
