@@ -6,11 +6,11 @@ $exe = Join-Path $toolsDir 'bahth.exe'
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
   fileFullPath   = $exe
-  url64bit       = 'https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.2/bahth.exe'
-  checksum64     = '830bc0bd9062ce8fb082e585a4fed6e6c8fe3f6b1c3da392090d7944accab89c'
+  url64bit       = 'https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.3/bahth.exe'
+  checksum64     = 'dfe1953667da0956ceb8ac385fc542a5551a74a39906009994e869170ed0764a'
   checksumType64 = 'sha256'
-  url            = 'https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.2/bahth-x86.exe'
-  checksum       = 'e8095720cafdeadb0ea36bf77e1c4a41386748d62fd1a6e69d6d833c40cebd30'
+  url            = 'https://github.com/sarmadiq9090-coder/arabic-file-search/releases/download/v1.2.3/bahth-x86.exe'
+  checksum       = '7ce94f638eab5b0e0d83fa00ca8db8fdb0ebe0e88e9468f3bad178f198acbcb4'
   checksumType   = 'sha256'
 }
 Get-ChocolateyWebFile @packageArgs
