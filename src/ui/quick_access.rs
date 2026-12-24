@@ -137,7 +137,18 @@ impl Results {
         let object: IAccessible = ResultsList { host: host as usize, state: state.clone() }.into();
         // The window keeps one reference, given back when it is destroyed.
         let owned: Box<Owned> = Box::new((object, state.clone()));
-        unsafe { SetWindowLongPtrW(host, GWLP_USERDATA, Box::into_raw(owned) as _) };
+        let ptr = Box::into_raw(owned);
+        // A zero previous value also means success for a new window.
+        unsafe {
+            use winapi::um::errhandlingapi::{GetLastError, SetLastError};
+            SetLastError(0);
+            if SetWindowLongPtrW(host, GWLP_USERDATA, ptr as _) == 0 && GetLastError() != 0 {
+                // Installation failed: WM_NCDESTROY cannot reclaim this box.
+                drop(Box::from_raw(ptr));
+                winapi::um::winuser::DestroyWindow(host);
+                return None;
+            }
+        }
         Some(Results { host: host as usize, state })
     }
 
@@ -290,7 +301,9 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM)
         // (lParam is a DWORD: compared as one, as the documentation asks.)
         WM_GETOBJECT if l as u32 == OBJID_CLIENT as u32 => {
             let owned = unsafe { (GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const Owned).as_ref() }?;
-            Some(unsafe { LresultFromObject(&IAccessible::IID, windows::Win32::Foundation::WPARAM(w), &owned.0) }.0 as LRESULT)
+            // COM marshaling can re-enter the window and destroy its user data.
+            let object = owned.0.clone();
+            Some(unsafe { LresultFromObject(&IAccessible::IID, windows::Win32::Foundation::WPARAM(w), &object) }.0 as LRESULT)
         }
         // Clicks go to the popup under it (the empty region already sees to that).
         WM_NCHITTEST => Some(HTTRANSPARENT),

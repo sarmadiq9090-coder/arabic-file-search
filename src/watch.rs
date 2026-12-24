@@ -206,6 +206,9 @@ enum Outcome {
 }
 
 fn watch_root(root: &str, stop: HANDLE, own: &[String], sink: &dyn Fn(Vec<Change>)) {
+    if stop.is_null() {
+        return;
+    }
     let window = message_window();
     let mut needs_rescan = false;
     loop {
@@ -256,6 +259,11 @@ fn watch_dir(
     sink: &dyn Fn(Vec<Change>),
     needs_rescan: &mut bool,
 ) -> Outcome {
+    let event = unsafe { CreateEventW(null_mut(), TRUE, FALSE, null()) };
+    if event.is_null() {
+        unsafe { CloseHandle(dir) };
+        return Outcome::Lost;
+    }
     // Asking to be told before the drive is ejected: an open handle would
     // otherwise make "safely remove" fail.
     let notify = if window.is_null() {
@@ -269,22 +277,29 @@ fn watch_dir(
     };
     DEVICE.with(|d| d.set((dir, notify, false)));
 
-    let event = unsafe { CreateEventW(null_mut(), TRUE, FALSE, null()) };
     let mut buf_bytes = if is_network(root) { NET_BUF_BYTES } else { BUF_BYTES };
     // DWORD-aligned, as ReadDirectoryChangesW requires.
-    let mut buf = vec![0u64; buf_bytes / 8];
-    let mut ov: OVERLAPPED;
+    // The kernel retains BOTH addresses until completion, even after
+    // CloseHandle. Keep them stable and alive on timeout or sink panic.
+    let mut buf = std::mem::ManuallyDrop::new(vec![0u64; buf_bytes / 8]);
+    let mut storage = std::mem::ManuallyDrop::new(Box::new(unsafe { std::mem::zeroed::<OVERLAPPED>() }));
+    let ov = &raw mut **storage;
     let mut pending: Vec<Change> = Vec::new();
     let mut old_name: Option<String> = None;
     let mut deadline: Option<Instant> = None;
     let mut io_pending = false;
 
     let outcome = 'watch: loop {
-        ov = unsafe { std::mem::zeroed() };
-        ov.hEvent = event;
-        unsafe { ResetEvent(event) };
+        // Only reuse the allocation after the preceding completion.
+        unsafe {
+            ov.write(std::mem::zeroed());
+            (*ov).hEvent = event;
+        }
+        if unsafe { ResetEvent(event) } == 0 {
+            break Outcome::Lost;
+        }
         let ok = unsafe {
-            ReadDirectoryChangesW(dir, buf.as_mut_ptr() as _, buf_bytes as DWORD, TRUE, FILTER, null_mut(), &mut ov, None)
+            ReadDirectoryChangesW(dir, buf.as_mut_ptr() as _, buf_bytes as DWORD, TRUE, FILTER, null_mut(), ov, None)
         };
         if ok == 0 {
             // A network drive that did not look like one: try the small size.
@@ -325,7 +340,7 @@ fn watch_dir(
 
         io_pending = false;
         let mut bytes: DWORD = 0;
-        if unsafe { GetOverlappedResult(dir, &mut ov, &mut bytes, FALSE) } == 0 {
+        if unsafe { GetOverlappedResult(dir, ov, &mut bytes, FALSE) } == 0 {
             if unsafe { GetLastError() } != ERROR_NOTIFY_ENUM_DIR {
                 break Outcome::Lost;
             }
@@ -355,18 +370,12 @@ fn watch_dir(
     };
 
     let (dir, notify, released) = DEVICE.with(|d| d.replace((null_mut(), null_mut(), false)));
-    if released {
-        // The handle is already closed; the read completes as cancelled.
-        if io_pending && unsafe { WaitForSingleObject(event, 2000) } != WAIT_OBJECT_0 {
-            // Never free a buffer the system may still write into.
-            std::mem::forget(buf);
-        }
-    } else {
+    if !released {
         if io_pending {
             let mut bytes = 0;
             unsafe {
-                CancelIoEx(dir, &mut ov);
-                GetOverlappedResult(dir, &mut ov, &mut bytes, TRUE);
+                CancelIoEx(dir, ov);
+                GetOverlappedResult(dir, ov, &mut bytes, TRUE);
             }
         }
         unsafe {
@@ -376,7 +385,13 @@ fn watch_dir(
             CloseHandle(dir);
         }
     }
-    unsafe { CloseHandle(event) };
+    // A cancellation request alone does not prove the driver has finished.
+    // On timeout retain the event and both allocations, never reuse them.
+    if !io_pending || unsafe { WaitForSingleObject(event, 2000) } == WAIT_OBJECT_0 {
+        drop(std::mem::ManuallyDrop::into_inner(storage));
+        drop(std::mem::ManuallyDrop::into_inner(buf));
+        unsafe { CloseHandle(event) };
+    }
     if let Outcome::Lost = outcome
         && !pending.is_empty()
     {

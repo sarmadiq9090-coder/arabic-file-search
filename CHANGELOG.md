@@ -2,6 +2,12 @@
 
 # سجل التغييرات
 
+## 1.2.3 — استقرار ويندوز / Windows stability
+
+- تحسين استقرار مراقبة الملفات عند فصل قرص أثناء قراءة معلّقة. / Keep pending directory reads valid during drive removal.
+- منع عرض رموز مبتورة عند اختصار أسماء الملفات في قوائم النتائج والمكررات والصور المصغّرة. / Preserve complete Unicode characters when shortening text in results, duplicate lists and thumbnail views.
+- تحسين إدارة ذاكرة الرسم وموارد الأيقونات ودعم قارئات الشاشة. / Improve graphics buffer checks, icon cleanup and screen reader object lifetimes.
+
 ## 1.2.2 — إصلاحات أمنية / Security fixes
 
 - **الأمان:** تحديث مكتبات قراءة جداول البيانات وJSON لمعالجة تحذيرات RUSTSEC-2026-0628 وRUSTSEC-2026-0649 وRUSTSEC-2026-0650 وRUSTSEC-2026-0659، واستبدال إصدارات Serde المسحوبة. / **Security:** updated spreadsheet and JSON dependencies to address these RustSec advisories and replaced yanked Serde versions.

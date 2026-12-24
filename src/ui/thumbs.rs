@@ -163,7 +163,7 @@ pub(super) fn bitmap_pixels(hbm: HBITMAP) -> Option<(i32, i32, Vec<u32>)> {
         if GetObjectW(hbm as HGDIOBJ, std::mem::size_of::<BITMAP>() as i32, (&mut bm as *mut BITMAP).cast()) == 0 {
             return None;
         }
-        let (w, h) = (bm.bmWidth, bm.bmHeight.abs());
+        let (w, h) = (bm.bmWidth, bm.bmHeight.checked_abs()?);
         if w <= 0 || h <= 0 || w > 4096 || h > 4096 {
             return None;
         }
@@ -207,6 +207,9 @@ fn make_tile(w: i32, h: i32, src: &[u32], n: i32) -> HBITMAP {
         let mut bits: *mut c_void = std::ptr::null_mut();
         let hbm = CreateDIBSection(std::ptr::null_mut(), &info, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
         if hbm.is_null() || bits.is_null() {
+            if !hbm.is_null() {
+                DeleteObject(hbm as HGDIOBJ);
+            }
             return std::ptr::null_mut();
         }
         let dst = std::slice::from_raw_parts_mut(bits as *mut u32, (n * n) as usize);
@@ -354,26 +357,16 @@ fn worker(shared: Arc<Shared>, notice: nwg::NoticeSender, n: i32) {
             }
         };
         let (tile, local) = shell_thumbnail(&req.path, n);
-        let Ok(mut q) = shared.queue.lock() else { return };
+        let Ok(mut q) = shared.queue.lock() else {
+            if !tile.is_null() {
+                unsafe { DeleteObject(tile as HGDIOBJ) };
+            }
+            return;
+        };
         q.done.push((req.key, tile as usize, local));
         drop(q);
         notice.notice();
     }
-}
-
-/// Writes `text` into a list-view text buffer of `max` units with its NUL.
-fn copy_text(text: &str, buf: *mut u16, max: i32) {
-    if buf.is_null() || max <= 0 {
-        return;
-    }
-    let max = max as usize - 1;
-    let out = unsafe { std::slice::from_raw_parts_mut(buf, max + 1) };
-    let mut n = 0;
-    for u in text.encode_utf16().take(max) {
-        out[n] = u;
-        n += 1;
-    }
-    out[n] = 0;
 }
 
 // ---------------------------------------------------------------- the app's side
@@ -440,7 +433,8 @@ impl App {
                     let item = unsafe { &mut (*(l as *mut NMLVDISPINFOW)).item };
                     let row = item.iItem.max(0) as usize;
                     if item.mask & LVIF_TEXT != 0 {
-                        copy_text(&app.cell_text(row, COL_NAME), item.pszText, item.cchTextMax);
+                        // SAFETY: LVN_GETDISPINFOW supplies this writable text buffer.
+                        unsafe { super::list_text::write(&app.cell_text(row, COL_NAME), item.pszText, item.cchTextMax) };
                     }
                     if item.mask & LVIF_IMAGE != 0 {
                         item.iImage = app.thumb_image(row);

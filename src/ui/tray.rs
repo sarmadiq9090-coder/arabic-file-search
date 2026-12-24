@@ -70,6 +70,9 @@ fn make_icon(rgb: u32) -> HICON {
         let color = CreateDIBSection(screen, &info, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
         ReleaseDC(std::ptr::null_mut(), screen);
         if color.is_null() || bits.is_null() {
+            if !color.is_null() {
+                DeleteObject(color as HGDIOBJ);
+            }
             return std::ptr::null_mut();
         }
         std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u32, pixels.len());
@@ -77,12 +80,14 @@ fn make_icon(rgb: u32) -> HICON {
         let row_bytes = (((size + 15) / 16) * 2) as usize;
         let zeros = vec![0u8; row_bytes * size as usize];
         let mask = CreateBitmap(size, size, 1, 1, zeros.as_ptr().cast());
+        if mask.is_null() {
+            DeleteObject(color as HGDIOBJ);
+            return std::ptr::null_mut();
+        }
         let mut ii = ICONINFO { fIcon: 1, xHotspot: 0, yHotspot: 0, hbmMask: mask, hbmColor: color };
         let icon = CreateIconIndirect(&mut ii);
         DeleteObject(color as HGDIOBJ);
-        if !mask.is_null() {
-            DeleteObject(mask as HGDIOBJ);
-        }
+        DeleteObject(mask as HGDIOBJ);
         icon
     }
 }

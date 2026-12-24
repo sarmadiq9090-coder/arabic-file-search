@@ -377,14 +377,8 @@ impl App {
             let item = unsafe { &mut (*(l as *mut NMLVDISPINFOW)).item };
             if item.mask & LVIF_TEXT != 0 && !item.pszText.is_null() && item.cchTextMax > 0 {
                 let text = app.dupes_cell(item.iItem as usize, item.iSubItem as usize);
-                let max = item.cchTextMax as usize - 1;
-                let buf = unsafe { std::slice::from_raw_parts_mut(item.pszText, max + 1) };
-                let mut n = 0;
-                for u in text.encode_utf16().take(max) {
-                    buf[n] = u;
-                    n += 1;
-                }
-                buf[n] = 0;
+                // SAFETY: LVN_GETDISPINFOW supplies this writable text buffer.
+                unsafe { super::list_text::write(&text, item.pszText, item.cchTextMax) };
             }
             Some(0)
         }))?;
